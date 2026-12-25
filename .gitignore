@@ -1,0 +1,26 @@
+# Maven
+target/
+
+
+
+# Логи и временные файлы
+*.log
+*.tmp
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Локальные утилиты (Maven, Chrome), скачанные вручную
+tools/
+target/
+
+# APK приложения (кладётся пользователем вручную)
+apps/
+
+# Прочее
+.DS_Store

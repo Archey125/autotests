@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Wikipedia Mobile Tests" verbose="1">
+
+    <listeners>
+        <listener class-name="qa.autotests.driver.ScreenshotListener"/>
+    </listeners>
+
+    <test name="Мобильные тесты приложения Wikipedia (Appium)">
+        <classes>
+            <class name="qa.autotests.tests.mobile.MobileTests"/>
+        </classes>
+    </test>
+</suite>

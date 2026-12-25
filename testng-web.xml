@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Wikipedia Web Tests" verbose="1">
+
+    <listeners>
+        <listener class-name="qa.autotests.driver.ScreenshotListener"/>
+    </listeners>
+
+    <test name="Веб-тесты сайта ru.wikipedia.org">
+        <classes>
+            <class name="qa.autotests.tests.web.MainPageTests"/>
+            <class name="qa.autotests.tests.web.SearchTests"/>
+            <class name="qa.autotests.tests.web.NavigationTests"/>
+            <class name="qa.autotests.tests.web.LoginFormTests"/>
+            <class name="qa.autotests.tests.web.ArticleTests"/>
+        </classes>
+    </test>
+</suite>

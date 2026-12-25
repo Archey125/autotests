@@ -1,0 +1,88 @@
+name: Tests
+
+# Запускается при push и pull request;
+# мобильные тесты — вручную (workflow_dispatch), т.к. нужен эмулятор.
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  web-and-api:
+    name: Веб-тесты + API-тесты
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Кэш Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-
+
+      # На GitHub-раннере Chrome уже установлен;
+      # WebDriverManager/Selenium Manager сами подберут драйвер.
+      - name: Запуск веб- и API-тестов
+        run: mvn -B test
+
+      - name: Публикация отчёта TestNG
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: testng-report-web-api
+          path: |
+            test-output/
+            target/surefire-reports/
+          retention-days: 7
+
+  mobile:
+    name: Мобильные тесты (Appium)
+    runs-on: ubuntu-latest
+    # Требует эмулятор Android и APK Wikipedia — запускается вручную:
+    # вкладка Actions -> Tests -> Run workflow -> галочка "run_mobile"
+    if: github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Установка JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Кэш Maven
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ hashFiles('pom.xml') }}
+          restore-keys: maven-
+
+      - name: Установка Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Установка Appium 2 и драйвера UiAutomator2
+        run: |
+          npm install -g appium@2
+          appium driver install uiautomator2
+          appium -v
+
+      - name: Запуск Appium Server в фоне
+        run: nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+
+      - name: Запуск Android-эмулятора
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: mvn -B test -Pmobile
